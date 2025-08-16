@@ -40,7 +40,7 @@ class CharacterAdapter(
         val binding: CharacterItemBinding
     ) : RecyclerView.ViewHolder (binding.root) {
         fun bind(item: Person) {
-            binding.tvType.text = item.name.toString()
+            binding.tvType.text = item.species.toString()
         }
     }
 

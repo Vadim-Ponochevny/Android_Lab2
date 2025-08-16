@@ -27,29 +27,32 @@ class MainActivity : AppCompatActivity() {
 
         initViewModel()
         setRView()
+        viewModel.fetchPersons()
+        setObserves()
 
+    }
 
-
+    private fun setupSystemBarsPadding() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
         }
-        private fun setupSystemBarsPadding() {
-            ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
-                val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-                v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-                insets
-            }
-        }
+    }
 
-        private fun initViewModel() {
-            viewModel = ViewModelProvider(this)[CharacterViewModel::class.java]
-        }
+    private fun initViewModel() {
+        viewModel = ViewModelProvider(this)[CharacterViewModel::class.java]
+    }
 
-        private fun setRView() {
-            binding.recyclerView.setHasFixedSize(true)
-            binding.recyclerView.layoutManager = LinearLayoutManager(this)
-            binding.recyclerView.adapter = adapter
-        }
+    private fun setRView() {
+        binding.recyclerView.setHasFixedSize(true)
+        binding.recyclerView.layoutManager = LinearLayoutManager(this)
+        binding.recyclerView.adapter = adapter
+    }
 
-        private fun setObserves() {
-
+    private fun setObserves() {
+        viewModel.charactersData.observe(this) {
+            adapter.submitList(it)
         }
+    }
 }
