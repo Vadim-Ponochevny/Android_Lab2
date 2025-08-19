@@ -1,0 +1,70 @@
+package com.example.android_lab2
+
+import com.example.android_lab2.data.api.RetrofitService
+import com.example.android_lab2.data.model.Person
+import com.example.android_lab2.ui.MainViewModel
+import com.github.neboskreb.instant.task.executor.InstantExecutorExtension
+import io.mockk.coEvery
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.AfterEachCallback
+import org.junit.jupiter.api.extension.BeforeEachCallback
+import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.api.extension.ExtensionContext
+import retrofit2.Response
+
+@ExperimentalCoroutinesApi
+class MainDispatcherExtension(
+    private val testDispatcher: TestDispatcher = UnconfinedTestDispatcher(),
+) : BeforeEachCallback, AfterEachCallback {
+
+    override fun beforeEach(context: ExtensionContext) {
+        Dispatchers.setMain(testDispatcher)
+    }
+
+    override fun afterEach(context: ExtensionContext) {
+        Dispatchers.resetMain()
+    }
+}
+
+@ExperimentalCoroutinesApi
+@ExtendWith(MainDispatcherExtension::class, InstantExecutorExtension::class)
+class RickAndMortyViewModelTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+
+    @Test
+    fun `should successfully receive data from the API` () = runTest (testDispatcher) {
+        val testIds = "1,2"
+        val fakePerson = Person()
+        val fakeResponse = Response.success(listOf(fakePerson))
+        val api = mockk<RetrofitService>()
+
+        coEvery { api.getCharacters(testIds) } returns fakeResponse
+
+        val viewModel = MainViewModel(
+            dispatcher = testDispatcher,
+            api = api
+        )
+
+        viewModel.fetchPersons(testIds)
+        advanceUntilIdle()
+
+        val actual = viewModel.charactersData.getOrAwaitValue()
+
+        Assertions.assertEquals(listOf(fakePerson), actual)
+    }
+
+    @Test
+
+}

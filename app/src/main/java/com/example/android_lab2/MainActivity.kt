@@ -1,6 +1,7 @@
 package com.example.android_lab2
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -9,11 +10,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.android_lab2.databinding.ActivityMainBinding
 import com.example.android_lab2.ui.CharacterAdapter
-import com.example.android_lab2.ui.CharacterViewModel
+import com.example.android_lab2.ui.MainViewModel
 
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var viewModel: CharacterViewModel
+    private lateinit var viewModel: MainViewModel
     private lateinit var binding: ActivityMainBinding
     private var adapter = CharacterAdapter()
 
@@ -27,8 +28,12 @@ class MainActivity : AppCompatActivity() {
 
         initViewModel()
         setRView()
-        viewModel.fetchPersons()
+        val start = 1
+        val end = 826
+        val numbers = generateSequence(start) { if (it < end) it + 1 else null }.toList().joinToString(",")
+        viewModel.fetchPersons(numbers)
         setObserves()
+
 
     }
 
@@ -41,7 +46,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun initViewModel() {
-        viewModel = ViewModelProvider(this)[CharacterViewModel::class.java]
+        viewModel = ViewModelProvider(this)[MainViewModel::class.java]
     }
 
     private fun setRView() {
@@ -53,6 +58,9 @@ class MainActivity : AppCompatActivity() {
     private fun setObserves() {
         viewModel.charactersData.observe(this) {
             adapter.submitList(it)
+        }
+        viewModel.errorDate.observe(this) {
+            Toast.makeText(this, "$it", Toast.LENGTH_SHORT).show()
         }
     }
 }

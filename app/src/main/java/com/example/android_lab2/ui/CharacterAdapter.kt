@@ -73,10 +73,7 @@ class CharacterAdapter(
                 OTHER_CHARACTER
             }
         }
-
     }
-
-
 }
 
 class CharacterDiffCallBack : DiffUtil.ItemCallback<Person>() {
