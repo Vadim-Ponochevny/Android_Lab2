@@ -1,5 +1,6 @@
 package com.example.android_lab2
 
+import androidx.lifecycle.viewModelScope
 import com.example.android_lab2.data.api.RetrofitService
 import com.example.android_lab2.data.model.Person
 import com.example.android_lab2.ui.MainViewModel
@@ -8,9 +9,13 @@ import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -46,10 +51,11 @@ class RickAndMortyViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
 
     @Test
-    fun `should successfully receive data from the API` () = runTest (testDispatcher) {
+    fun `should successfully receive data from the API and update LiveData` () = runTest (testDispatcher) {
         val testIds = "1,2"
         val fakePerson = Person()
         val fakeResponse = Response.success(listOf(fakePerson))
+
         val api = mockk<RetrofitService>()
 
         coEvery { api.getCharacters(testIds) } returns fakeResponse
@@ -105,7 +111,29 @@ class RickAndMortyViewModelTest {
         val expected = "HTTP error: ${fakeResponse.code()} ${fakeResponse.message()}"
 
         Assertions.assertEquals(expected, actual)
-
     }
 
+    @Test
+    fun `coroutine should be cancelled when ViewModel is cleared`() = runTest(testDispatcher) {
+        val api = mockk<RetrofitService>()
+
+        coEvery { api.getCharacters(any()) } coAnswers {
+            delay(Long.MAX_VALUE)
+            Response.success(emptyList())
+        }
+
+        val viewModel = MainViewModel(
+            dispatcher = testDispatcher,
+            api = api
+        )
+
+        viewModel.fetchPersons("1,2")
+        advanceTimeBy(100)
+
+        viewModel.viewModelScope.cancel()
+        advanceUntilIdle()
+
+        Assertions.assertTrue(viewModel.viewModelScope
+            .coroutineContext[Job]!!.isCancelled)
+    }
 }

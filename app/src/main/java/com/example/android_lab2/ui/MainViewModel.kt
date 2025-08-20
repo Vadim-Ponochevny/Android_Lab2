@@ -10,7 +10,6 @@ import com.example.android_lab2.data.model.Person
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import okhttp3.Dispatcher
 import okio.IOException
 
 class MainViewModel (

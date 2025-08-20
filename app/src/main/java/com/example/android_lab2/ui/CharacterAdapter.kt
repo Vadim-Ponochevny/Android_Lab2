@@ -13,7 +13,6 @@ private const val HUMAN_CHARACTER = 0
 private const val ALIEN_CHARACTER = 1
 private const val OTHER_CHARACTER = 2
 
-
 class CharacterAdapter(
 ): ListAdapter<Person, RecyclerView.ViewHolder>(CharacterDiffCallBack()) {
 

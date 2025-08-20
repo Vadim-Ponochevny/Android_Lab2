@@ -6,7 +6,7 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 
 interface RetrofitService {
-    @GET("cha5racter/{ids}")
+    @GET("character/{ids}")
     suspend fun getCharacters(
         @Path("ids") ids: String
     ) : Response<List<Person>>
