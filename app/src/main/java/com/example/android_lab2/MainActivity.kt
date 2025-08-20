@@ -12,7 +12,6 @@ import com.example.android_lab2.databinding.ActivityMainBinding
 import com.example.android_lab2.ui.CharacterAdapter
 import com.example.android_lab2.ui.MainViewModel
 
-
 class MainActivity : AppCompatActivity() {
     private lateinit var viewModel: MainViewModel
     private lateinit var binding: ActivityMainBinding
@@ -28,13 +27,13 @@ class MainActivity : AppCompatActivity() {
 
         initViewModel()
         setRView()
+
         val start = 1
         val end = 826
         val numbers = generateSequence(start) { if (it < end) it + 1 else null }.toList().joinToString(",")
+
         viewModel.fetchPersons(numbers)
         setObserves()
-
-
     }
 
     private fun setupSystemBarsPadding() {
