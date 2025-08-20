@@ -15,6 +15,8 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.AfterEachCallback
@@ -66,5 +68,44 @@ class RickAndMortyViewModelTest {
     }
 
     @Test
+    fun `should arrive 401 network error (testing http errors)` () = runTest (testDispatcher) {
+        val testId = "1"
+        val httpStatusCode = 401
+        val httpMessage = "Unauthorized"
+
+        val errorBodyJson = """
+            {"message":"$httpMessage"}
+                        
+            """.toResponseBody("application/json".toMediaTypeOrNull())
+
+        val fakeResponse = Response.error<List<Person>>(
+            errorBodyJson,
+            okhttp3.Response.Builder()
+                .code(httpStatusCode)
+                .message(httpMessage)
+                .protocol(okhttp3.Protocol.HTTP_1_1)
+                .request(okhttp3.Request.Builder().url("http://localhost").build())
+                .body(errorBodyJson)
+                .build()
+        )
+
+        val api = mockk<RetrofitService>()
+
+        coEvery { api.getCharacters(testId) } returns fakeResponse
+
+        val viewModel = MainViewModel(
+            dispatcher = testDispatcher,
+            api = api
+        )
+
+        viewModel.fetchPersons(testId)
+        advanceUntilIdle()
+
+        val actual = viewModel.errorDate.getOrAwaitValue()
+        val expected = "HTTP error: ${fakeResponse.code()} ${fakeResponse.message()}"
+
+        Assertions.assertEquals(expected, actual)
+
+    }
 
 }
